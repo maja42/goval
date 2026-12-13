@@ -454,19 +454,30 @@ func Test_Arithmetic_Power(t *testing.T) {
 }
 
 func Test_Arithmetic_Modulo(t *testing.T) {
+	vars := map[string]interface{}{
+		"zeroi": 0,
+		"zerof": 0.0,
+	}
+
 	// int % int
 	assertEvaluation(t, nil, 1, "4 % 3")
 	assertEvaluation(t, nil, 0, "12 % -4")
 	assertEvaluation(t, nil, -55, "-140 % 85")
 	assertEvaluation(t, nil, -1, "-7 % -2")
 	assertEvaluation(t, nil, 8, "8 % 13")
+	assertEvalError(t, nil, "math error: cannot divide by zero", `1 % 0`)
+	assertEvalError(t, vars, "math error: cannot divide by zero", `-1 % zeroi`)
 	// float % float
 	assertEvaluation(t, nil, 1.5, "5.5 % 2.0")
 	assertEvaluation(t, nil, 0.0, "12.0 % 4.0")
 	assertEvaluation(t, nil, -2.0, "-2.0 % 4.5")
 	assertEvaluation(t, nil, -4.0, "-12.5 % -4.25")
+	assertEvalError(t, nil, "math error: cannot divide by zero", `1.0 % 0`)
+	assertEvalError(t, nil, "math error: cannot divide by zero", `1.0 % 0.0`)
+	assertEvalError(t, vars, "math error: cannot divide by zero", `-1.0 % zerof`)
 	// int % float
 	assertEvaluation(t, nil, 1.0, "10 % 4.5")
+	assertEvalError(t, nil, "math error: cannot divide by zero", `1 % 0.0`)
 	// float % int
 	assertEvaluation(t, nil, 1.5, "5.5 % 2")
 
