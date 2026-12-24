@@ -278,6 +278,23 @@ func Test_Array_Concat(t *testing.T) {
 	assert.Len(t, vars["arr"], 2)
 }
 
+func Test_Array_Concat_DoesNotModifyOperands(t *testing.T) {
+	withSpareCapacity := make([]interface{}, 1, 8)
+	withSpareCapacity[0] = 0
+
+	vars := map[string]interface{}{
+		"arr":   []interface{}{0, 1, 2, 3},
+		"spare": withSpareCapacity,
+	}
+
+	assertEvaluation(t, vars, []interface{}{0, 9}, `arr[:1] + [9]`)
+	assertEvaluation(t, vars, []interface{}{0, 2, 3}, `arr[:1] + arr[2:]`)
+	assertEvaluation(t, vars, []interface{}{[]interface{}{0, 8}, []interface{}{0, 9}}, `[arr[:1] + [8], arr[:1] + [9]]`)
+	assertEvaluation(t, vars, []interface{}{[]interface{}{0, 8}, []interface{}{0, 9}}, `[spare + [8], spare + [9]]`)
+
+	assert.Equal(t, []interface{}{0, 1, 2, 3}, vars["arr"])
+}
+
 func Test_Object_Concat(t *testing.T) {
 	vars := map[string]interface{}{
 		"obj1": map[string]interface{}{"a": 1, "b": 2},

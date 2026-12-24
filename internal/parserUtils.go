@@ -128,7 +128,8 @@ func add(val1 interface{}, val2 interface{}) interface{} {
 	arr2, arr2OK := val2.([]interface{})
 
 	if arr1OK && arr2OK {
-		return append(arr1, arr2...)
+		// Limit the capacity, so that append never writes into an array shared with a variable or slice
+		return append(arr1[:len(arr1):len(arr1)], arr2...)
 	}
 
 	obj1, obj1OK := val1.(map[string]interface{})
